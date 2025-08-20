@@ -13,10 +13,9 @@ class DifyPythonPluginTool(Tool):
     def _invoke(self, tool_parameters: dict[str, Any]) -> Generator[ToolInvokeMessage]:
         """
         执行用户自定义的Python代码
-        接收上一步的数据作为参数，执行用户定义的main函数
+        接收多个参数，执行用户定义的main函数
         """
         custom_code = tool_parameters.get("custom_code", "")
-        input_data_str = tool_parameters.get("input_data", "{}")
 
         # 验证必要参数
         if not custom_code.strip():
@@ -24,23 +23,39 @@ class DifyPythonPluginTool(Tool):
             return
 
         try:
-            # 解析输入数据
-            if input_data_str.strip():
-                try:
-                    input_data = json.loads(input_data_str)
-                except json.JSONDecodeError:
-                    input_data = {"raw_data": input_data_str}
-            else:
-                input_data = {}
+            # 收集所有的参数
+            args = []
+            arg_names = []
+
+            # 检查3个参数（arg1到arg3）
+            for i in range(1, 4):
+                arg_name = f"arg{i}"
+                if arg_name in tool_parameters and tool_parameters[arg_name] is not None:
+                    arg_value = tool_parameters[arg_name]
+
+                    # 尝试解析为JSON，如果失败则作为字符串处理
+                    if isinstance(arg_value, str) and arg_value.strip():
+                        try:
+                            # 尝试解析JSON
+                            parsed_value = json.loads(arg_value)
+                            args.append(parsed_value)
+                        except json.JSONDecodeError:
+                            # 如果不是有效JSON，作为字符串处理
+                            args.append(arg_value)
+                        arg_names.append(arg_name)
+                    elif arg_value:
+                        args.append(arg_value)
+                        arg_names.append(arg_name)
 
             # 执行用户代码
-            result = self._execute_user_code(custom_code, input_data)
+            result = self._execute_user_code(custom_code, args)
 
             # 返回执行结果
             yield self.create_json_message({
                 "success": True,
                 "result": result,
-                "input_data": input_data
+                "input_args": {name: arg for name, arg in zip(arg_names, args)},
+                "args_count": len(args)
             })
 
         except Exception as e:
@@ -51,7 +66,7 @@ class DifyPythonPluginTool(Tool):
                 "traceback": traceback.format_exc()
             })
 
-    def _execute_user_code(self, code: str, args: Any) -> Any:
+    def _execute_user_code(self, code: str, args: list) -> Any:
         """
         安全执行用户代码
         """
@@ -79,8 +94,19 @@ class DifyPythonPluginTool(Tool):
             if not callable(main_func):
                 raise ValueError("'main'必须是一个可调用的函数")
 
-            # 执行main函数
-            result = main_func(args)
+            # 执行main函数，支持多个参数
+            if args:
+                # 使用*args解包参数列表
+                result = main_func(*args)
+            else:
+                # 如果没有参数，尝试无参数调用
+                try:
+                    result = main_func()
+                except TypeError as e:
+                    if "required positional argument" in str(e):
+                        raise ValueError("main函数需要参数，但没有提供任何参数")
+                    else:
+                        raise
 
             # 获取输出
             stdout_output = stdout_capture.getvalue()

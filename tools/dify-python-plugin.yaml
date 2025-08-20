@@ -20,23 +20,54 @@ parameters:
       zh_Hans: 自定义Python代码
       pt_BR: Código Python Personalizado
     human_description:
-      en_US: "Enter your custom Python function. The function should be named 'main' and accept 'args' parameter containing previous step data"
-      zh_Hans: "输入您的自定义Python函数。函数应命名为'main'，接受包含上一步数据的'args'参数"
-      pt_BR: "Digite sua função Python personalizada. A função deve ser nomeada 'main' e aceitar o parâmetro 'args' contendo dados da etapa anterior"
-    llm_description: "用户自定义的Python函数代码，必须包含main函数，接受args参数"
+      en_US: "Enter your custom Python function. The function should be named 'main' and can accept multiple parameters. Use multi-line input for better code editing."
+      zh_Hans: "输入您的自定义Python函数。函数应命名为'main'，可以接受多个参数。支持多行代码输入。"
+      pt_BR: "Digite sua função Python personalizada. A função deve ser nomeada 'main' e pode aceitar múltiplos parâmetros. Use entrada multilinha para melhor edição de código."
+    llm_description: "用户自定义的Python函数代码，必须包含main函数，可以接受多个参数，支持多行代码"
     form: form
-  - name: input_data
+    placeholder: |
+      def main(arg1, arg2, arg3):
+          # 在这里编写您的代码
+          result = f"处理参数: {arg1}, {arg2}, {arg3}"
+          return result
+  - name: arg1
     type: string
     required: false
     label:
-      en_US: Input Data (JSON)
-      zh_Hans: 输入数据 (JSON格式)
-      pt_BR: Dados de Entrada (JSON)
+      en_US: Argument 1
+      zh_Hans: 参数1
+      pt_BR: Argumento 1
     human_description:
-      en_US: "JSON data from previous step to be passed to your custom function"
-      zh_Hans: "来自上一步的JSON数据，将传递给您的自定义函数"
-      pt_BR: "Dados JSON da etapa anterior para serem passados para sua função personalizada"
-    llm_description: "上一步的输入数据，JSON格式，将作为args参数传递给用户的main函数"
+      en_US: "First argument to pass to the main function"
+      zh_Hans: "传递给main函数的第一个参数"
+      pt_BR: "Primeiro argumento para passar para a função main"
+    llm_description: "传递给main函数的第一个参数"
+    form: llm
+  - name: arg2
+    type: string
+    required: false
+    label:
+      en_US: Argument 2
+      zh_Hans: 参数2
+      pt_BR: Argumento 2
+    human_description:
+      en_US: "Second argument to pass to the main function"
+      zh_Hans: "传递给main函数的第二个参数"
+      pt_BR: "Segundo argumento para passar para a função main"
+    llm_description: "传递给main函数的第二个参数"
+    form: llm
+  - name: arg3
+    type: string
+    required: false
+    label:
+      en_US: Argument 3
+      zh_Hans: 参数3
+      pt_BR: Argumento 3
+    human_description:
+      en_US: "Third argument to pass to the main function"
+      zh_Hans: "传递给main函数的第三个参数"
+      pt_BR: "Terceiro argumento para passar para a função main"
+    llm_description: "传递给main函数的第三个参数"
     form: llm
 extra:
   python:

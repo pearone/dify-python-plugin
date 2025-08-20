@@ -1,0 +1,43 @@
+identity:
+  name: "dify-python-plugin"
+  author: "xupengyi"
+  label:
+    en_US: "dify-python-plugin"
+    zh_Hans: "dify-python-plugin"
+    pt_BR: "dify-python-plugin"
+description:
+  human:
+    en_US: "Python code executor for custom data processing"
+    zh_Hans: "Python 自定义代码执行器，用于数据处理"
+    pt_BR: "Executor de código Python para processamento personalizado de dados"
+  llm: "自定义Python代码执行器，接收上一步的数据作为参数执行用户自定义函数"
+parameters:
+  - name: custom_code
+    type: string
+    required: true
+    label:
+      en_US: Custom Python Code
+      zh_Hans: 自定义Python代码
+      pt_BR: Código Python Personalizado
+    human_description:
+      en_US: "Enter your custom Python function. The function should be named 'main' and accept 'args' parameter containing previous step data"
+      zh_Hans: "输入您的自定义Python函数。函数应命名为'main'，接受包含上一步数据的'args'参数"
+      pt_BR: "Digite sua função Python personalizada. A função deve ser nomeada 'main' e aceitar o parâmetro 'args' contendo dados da etapa anterior"
+    llm_description: "用户自定义的Python函数代码，必须包含main函数，接受args参数"
+    form: form
+  - name: input_data
+    type: string
+    required: false
+    label:
+      en_US: Input Data (JSON)
+      zh_Hans: 输入数据 (JSON格式)
+      pt_BR: Dados de Entrada (JSON)
+    human_description:
+      en_US: "JSON data from previous step to be passed to your custom function"
+      zh_Hans: "来自上一步的JSON数据，将传递给您的自定义函数"
+      pt_BR: "Dados JSON da etapa anterior para serem passados para sua função personalizada"
+    llm_description: "上一步的输入数据，JSON格式，将作为args参数传递给用户的main函数"
+    form: llm
+extra:
+  python:
+    source: tools/dify-python-plugin.py
